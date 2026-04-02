@@ -1,0 +1,128 @@
+.root {
+  width: 100%;
+}
+
+.trackShell {
+  --slider-foreground-alpha: 0.6;
+  position: relative;
+  min-height: 34px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+.trackShell:hover,
+.trackShell:focus-within {
+  --slider-foreground-alpha: 0.85;
+}
+
+.trackMain {
+  position: relative;
+  min-height: 34px;
+  overflow: hidden;
+}
+
+.dragging {
+  cursor: grabbing;
+}
+
+.fill {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  min-width: 18px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* At 0%: only the 2px handle, inset from the left (no fill bar). */
+.fillAtMin {
+  left: 4px;
+  min-width: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+.divider {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  width: 2px;
+  height: 18px;
+  transform: translateY(-50%);
+  border-radius: 40px;
+  background: rgba(255, 255, 255, var(--slider-foreground-alpha));
+}
+
+.dividerAtMin {
+  right: auto;
+  left: 0;
+}
+
+.stepDots {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.stepDot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.stepDotActive {
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12);
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 34px;
+  padding: 0 10px;
+  pointer-events: none;
+}
+
+.label {
+  color: rgba(255, 255, 255, var(--slider-foreground-alpha));
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.value {
+  color: rgba(255, 255, 255, var(--slider-foreground-alpha));
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.dimmedDivider {
+  background: rgba(255, 255, 255, 0.5);
+}

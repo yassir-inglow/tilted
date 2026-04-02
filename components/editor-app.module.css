@@ -1,0 +1,28 @@
+.shell {
+  min-height: 100vh;
+  padding: 0;
+  background: #ffffff;
+  --sidebar-width: 291px;
+  --sidebar-gap: 20px;
+  --sidebar-offset: 12px;
+}
+
+.workspace {
+  position: relative;
+  min-height: 100vh;
+  background: #ffffff;
+}
+
+@media (min-width: 980px) {
+  .workspace {
+    display: block;
+  }
+}
+
+@media (max-width: 979px) {
+  .workspace {
+    display: grid;
+    gap: 18px;
+    min-height: auto;
+  }
+}

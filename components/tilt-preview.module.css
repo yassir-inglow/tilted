@@ -1,0 +1,108 @@
+.previewShell {
+  min-width: 0;
+  min-height: 100vh;
+  background: #ffffff;
+}
+
+.stage {
+  position: relative;
+  min-height: 100vh;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.stageDragging {
+  cursor: grabbing;
+}
+
+.stagePanning {
+  cursor: grab;
+}
+
+.viewportSafeArea {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.previewScene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+
+.floorField {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.05), rgba(15, 23, 42, 0.02) 52%, transparent 76%);
+  backdrop-filter: blur(12px);
+  transform-origin: center;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.contactShadow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(17, 24, 39, 0.16) 0%, rgba(17, 24, 39, 0.08) 48%, transparent 74%);
+  transform-origin: center;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.frameCanvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  transform: translate(-50%, -50%);
+  user-select: none;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.exportGuide {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 9999px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(15, 23, 42, 0.08),
+    0 16px 40px rgba(15, 23, 42, 0.14);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+@media (min-width: 980px) {
+  .stage {
+    min-height: 100vh;
+  }
+
+  .viewportSafeArea {
+    padding-left: calc(var(--sidebar-offset, 12px) + var(--sidebar-width) + var(--sidebar-gap));
+  }
+}
+
+@media (max-width: 979px) {
+  .stage {
+    min-height: 60vh;
+  }
+}
+
+@media (max-width: 640px) {
+  .viewportSafeArea {
+    padding: 20px;
+  }
+}

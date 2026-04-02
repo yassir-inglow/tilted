@@ -1,0 +1,55 @@
+:root {
+  --bg: #ffffff;
+  --bg-elevated: #ffffff;
+  --panel: #070707;
+  --panel-strong: #111111;
+  --line: rgba(15, 23, 42, 0.1);
+  --line-strong: rgba(15, 23, 42, 0.18);
+  --text: #111827;
+  --muted: rgba(17, 24, 39, 0.62);
+  --accent: #0f172a;
+  --accent-strong: #000000;
+  --shadow: rgba(15, 23, 42, 0.12);
+  --radius-lg: 30px;
+  --radius-md: 20px;
+  --radius-sm: 14px;
+  --font-display:
+    "Avenir Next", "Trebuchet MS", "Segoe UI", "Helvetica Neue", sans-serif;
+  --font-mono:
+    "SFMono-Regular", "SF Mono", "Fira Code", "Roboto Mono", "Courier New", monospace;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: #ffffff;
+  color: var(--text);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #ffffff;
+  color: var(--text);
+  font-family: var(--font-display), sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}

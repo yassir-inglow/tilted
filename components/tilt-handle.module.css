@@ -1,0 +1,125 @@
+.root {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  width: 240px;
+}
+
+.header {
+  display: block;
+}
+
+.title {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.surface {
+  --scale-motion-duration: 320ms;
+  position: relative;
+  box-sizing: border-box;
+  width: 240px;
+  height: 120px;
+  overflow: hidden;
+  border: 1px solid #504f4f;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+.surface:hover,
+.surface:focus-visible {
+  border-color: #5c5b5b;
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.surface:active {
+  cursor: grabbing;
+}
+
+.grid {
+  position: absolute;
+  inset: 10px;
+  display: grid;
+  grid-template-columns: repeat(19, 4px);
+  grid-template-rows: repeat(9, 4px);
+  gap: 8px;
+  pointer-events: none;
+}
+
+.dot {
+  --dot-alpha: 0.12;
+  --dot-scale: 1;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, var(--dot-alpha));
+  transform: scale(var(--dot-scale));
+  transform-origin: center;
+  transition:
+    transform var(--scale-motion-duration) cubic-bezier(0.22, 1, 0.36, 1),
+    background-color var(--scale-motion-duration) ease;
+  will-change: transform;
+}
+
+.handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.handleCore {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: #f5f5f5;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 0 18px rgba(255, 255, 255, 0.22),
+    0 8px 22px rgba(0, 0, 0, 0.28);
+  transform: scale(0.68);
+  transform-origin: center;
+  transition:
+    transform var(--scale-motion-duration) cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow var(--scale-motion-duration) ease;
+  will-change: transform;
+}
+
+.surface[data-dragging="true"] .handleCore {
+  transform: scale(1.18);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 0 24px rgba(255, 255, 255, 0.3),
+    0 10px 28px rgba(0, 0, 0, 0.34);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+@media (max-width: 520px) {
+  .root,
+  .surface {
+    width: 240px;
+  }
+}
