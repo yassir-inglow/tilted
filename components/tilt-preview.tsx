@@ -317,8 +317,8 @@ export function TiltPreview({
   }, []);
 
   return (
-    <section className={styles.previewShell} style={{ backgroundColor: editorState.frameColor }}>
-      <div className={styles.stage} style={{ backgroundColor: editorState.frameColor }}>
+    <section className={styles.previewShell}>
+      <div className={styles.stage}>
         <div
           ref={viewportRef}
           className={`${styles.viewportSafeArea} ${isDragging ? styles.stageDragging : isHoveringFrame ? styles.stagePanning : ""}`}

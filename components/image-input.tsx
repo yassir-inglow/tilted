@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, DragEvent, useState } from "react";
+import { ChangeEvent, ClipboardEvent, DragEvent, KeyboardEvent, useRef, useState } from "react";
 
 import styles from "./image-input.module.css";
 
@@ -13,18 +13,43 @@ type ImageInputProps = {
 
 export function ImageInput({ imageUrl, onFileChange, onFileDrop, onRemove }: ImageInputProps) {
   const [isDragActive, setIsDragActive] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
-  function handleDragOver(event: DragEvent<HTMLLabelElement>) {
+  function openFilePicker() {
+    inputRef.current?.click();
+  }
+
+  function handlePaste(event: ClipboardEvent<HTMLElement>) {
+    const file = Array.from(event.clipboardData.items)
+      .find((item) => item.kind === "file" && item.type.startsWith("image/"))
+      ?.getAsFile();
+
+    if (!file) {
+      return;
+    }
+
+    event.preventDefault();
+    onFileDrop(file);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openFilePicker();
+    }
+  }
+
+  function handleDragOver(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
     setIsDragActive(true);
   }
 
-  function handleDragLeave(event: DragEvent<HTMLLabelElement>) {
+  function handleDragLeave(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
     setIsDragActive(false);
   }
 
-  function handleDrop(event: DragEvent<HTMLLabelElement>) {
+  function handleDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
     setIsDragActive(false);
 
@@ -36,18 +61,26 @@ export function ImageInput({ imageUrl, onFileChange, onFileDrop, onRemove }: Ima
 
   if (imageUrl) {
     return (
-      <div className={styles.uploadZone}>
+      <div
+        className={styles.uploadZone}
+        role="button"
+        tabIndex={0}
+        onDoubleClick={openFilePicker}
+        onKeyDown={handleKeyDown}
+        onPaste={handlePaste}
+      >
         <img src={imageUrl} alt="Uploaded preview" className={styles.preview} />
+        <input
+          ref={inputRef}
+          accept="image/png,image/jpeg,image/webp"
+          className={styles.input}
+          type="file"
+          onChange={onFileChange}
+        />
         <div className={styles.imageOverlay}>
-          <label className={styles.overlayButton}>
-            <input
-              accept="image/png,image/jpeg,image/webp"
-              className={styles.input}
-              type="file"
-              onChange={onFileChange}
-            />
+          <button className={styles.overlayButton} type="button" onClick={openFilePicker}>
             Change
-          </label>
+          </button>
           {onRemove && (
             <button
               className={styles.overlayButton}
@@ -63,22 +96,25 @@ export function ImageInput({ imageUrl, onFileChange, onFileDrop, onRemove }: Ima
   }
 
   return (
-    <label
+    <div
       className={`${styles.uploadZone} ${isDragActive ? styles.uploadZoneActive : ""}`}
+      role="button"
+      tabIndex={0}
+      onDoubleClick={openFilePicker}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
+      onKeyDown={handleKeyDown}
+      onPaste={handlePaste}
     >
       <input
+        ref={inputRef}
         accept="image/png,image/jpeg,image/webp"
         className={styles.input}
         type="file"
         onChange={onFileChange}
       />
-      <span aria-hidden="true" className={styles.uploadGlyph}>
-        ↗
-      </span>
-      <span className={styles.uploadCopy}>Drag and Drop or browse files</span>
-    </label>
+      <span className={styles.uploadCopy}>Double-click to browse or click here, then paste</span>
+    </div>
   );
 }

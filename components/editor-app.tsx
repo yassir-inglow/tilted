@@ -148,8 +148,8 @@ export function EditorApp() {
   }
 
   return (
-    <main className={styles.shell} style={{ backgroundColor: editorState.frameColor }}>
-      <section className={styles.workspace} style={{ backgroundColor: editorState.frameColor }}>
+    <main className={styles.shell}>
+      <section className={styles.workspace}>
         <ControlPanel
           editorState={editorState}
           isExporting={isExporting}

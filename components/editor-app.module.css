@@ -4,7 +4,8 @@
   background: #ffffff;
   --sidebar-width: 291px;
   --sidebar-gap: 20px;
-  --sidebar-offset: 12px;
+  --sidebar-offset: 0px;
+  --panel-offset: 12px;
 }
 
 .workspace {

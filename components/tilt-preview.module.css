@@ -77,7 +77,7 @@
   border: 1px solid rgba(255, 255, 255, 0.94);
   border-radius: 12px;
   box-shadow:
-    0 0 0 9999px rgba(0, 0, 0, 0.42),
+    0 0 0 9999px #ffffff,
     0 0 0 1px rgba(15, 23, 42, 0.08),
     0 16px 40px rgba(15, 23, 42, 0.14);
   transform: translate(-50%, -50%);

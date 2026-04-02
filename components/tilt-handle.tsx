@@ -27,7 +27,6 @@ type TiltHandleProps = {
   dotDragBaseScale?: number;
   dotIdleScaleMax?: number;
   dotIdleScaleRadiusSteps?: number;
-  waveDuration?: number;
 };
 
 type GridCell = {
@@ -52,12 +51,12 @@ const HANDLE_SCALE_IDLE = 0.84;
 const HANDLE_SCALE_ACTIVE = 1.18;
 const DOT_BASE_ALPHA = 0.12;
 const DOT_AXIS_ALPHA = 0.4;
-const DOT_GLOW_ALPHA = 1;
-const GLOW_RADIUS_STEPS = 4.5;
-const DOT_IDLE_SCALE_MAX = 1.28;
-const DOT_DRAG_SCALE_MAX = 1.6;
-const DOT_DRAG_BASE_SCALE = 0.72;
-const DOT_IDLE_SCALE_RADIUS_STEPS = 2.15;
+const DOT_GLOW_ALPHA = 0.82;
+const GLOW_RADIUS_STEPS = 3.25;
+const DOT_IDLE_SCALE_MAX = 1;
+const DOT_DRAG_SCALE_MAX = 1.4;
+const DOT_DRAG_BASE_SCALE = 0.61;
+const DOT_IDLE_SCALE_RADIUS_STEPS = 5.69;
 
 const DOTS = Array.from({ length: GRID_ROWS * GRID_COLUMNS }, (_, index) => ({
   column: index % GRID_COLUMNS,
@@ -159,7 +158,6 @@ export function TiltHandle({
   dotDragBaseScale = DOT_DRAG_BASE_SCALE,
   dotIdleScaleMax = DOT_IDLE_SCALE_MAX,
   dotIdleScaleRadiusSteps = DOT_IDLE_SCALE_RADIUS_STEPS,
-  waveDuration = 200,
 }: TiltHandleProps) {
   const inputId = useId();
   const descriptionId = `${inputId}-values`;
@@ -168,9 +166,6 @@ export function TiltHandle({
   const dotRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const draggingRef = useRef(false);
   const rafRef = useRef<number | null>(null);
-  const exitRafRef = useRef<number | null>(null);
-  const dragStartTimeRef = useRef(0);
-  const exitStartTimeRef = useRef(0);
   const [isDragging, setIsDragging] = useState(false);
   const livePointRef = useRef<GridPoint>(gridCellToPoint(valuesToCell(rotateX, rotateY, rotateXRange, rotateYRange)));
   const activeCellRef = useRef<GridCell>(valuesToCell(rotateX, rotateY, rotateXRange, rotateYRange));
@@ -218,87 +213,6 @@ export function TiltHandle({
     }
   }
 
-  function updateDotsWithWave(focusPoint: GridPoint, waveRadius: number) {
-    for (let index = 0; index < DOTS.length; index += 1) {
-      const dot = dotRefs.current[index];
-      if (!dot) continue;
-
-      const { column, row } = DOTS[index];
-      const dotPoint = gridCellToPoint({ column, row });
-      const dist = Math.hypot(dotPoint.x - focusPoint.x, dotPoint.y - focusPoint.y) / GRID_STEP;
-      const falloff = getDistanceFalloff(dist, glowRadiusSteps);
-      const waveProgress = clamp((waveRadius - dist) / 1.5, 0, 1);
-
-      const targetScale = dotDragBaseScale + falloff * (dotDragScaleMax - dotDragBaseScale);
-      const targetAlpha = DOT_BASE_ALPHA + falloff * (dotGlowAlpha - DOT_BASE_ALPHA);
-
-      dot.style.setProperty("--dot-scale", (dotDragBaseScale + waveProgress * (targetScale - dotDragBaseScale)).toFixed(3));
-      dot.style.setProperty("--dot-alpha", Math.max(DOT_BASE_ALPHA, DOT_BASE_ALPHA + waveProgress * (targetAlpha - DOT_BASE_ALPHA)).toFixed(3));
-    }
-  }
-
-  function runExitWave(finalPoint: GridPoint, cell: GridCell) {
-    if (exitRafRef.current !== null) {
-      window.cancelAnimationFrame(exitRafRef.current);
-      exitRafRef.current = null;
-    }
-
-    surfaceRef.current?.style.setProperty("--scale-motion-duration", "0ms");
-    exitStartTimeRef.current = Date.now();
-
-    const focusPoint = gridCellToPoint(cell);
-    const WAVE_SPEED = waveDuration / Math.max(glowRadiusSteps, 0.1);
-
-    // Find the max distance among affected dots
-    let maxDist = 0;
-    for (let index = 0; index < DOTS.length; index += 1) {
-      const { column, row } = DOTS[index];
-      const dotPoint = gridCellToPoint({ column, row });
-      const dist = Math.hypot(dotPoint.x - finalPoint.x, dotPoint.y - finalPoint.y) / GRID_STEP;
-      if (dist <= glowRadiusSteps) maxDist = Math.max(maxDist, dist);
-    }
-
-    function exitFrame() {
-      exitRafRef.current = null;
-      const elapsed = Date.now() - exitStartTimeRef.current;
-      const waveRadius = elapsed / WAVE_SPEED;
-
-      for (let index = 0; index < DOTS.length; index += 1) {
-        const dot = dotRefs.current[index];
-        if (!dot) continue;
-
-        const { column, row } = DOTS[index];
-        const dotPoint = gridCellToPoint({ column, row });
-        const dragDist = Math.hypot(dotPoint.x - finalPoint.x, dotPoint.y - finalPoint.y) / GRID_STEP;
-        if (dragDist > glowRadiusSteps) continue;
-
-        const dragFalloff = getDistanceFalloff(dragDist, glowRadiusSteps);
-        const fromScale = dotDragBaseScale + dragFalloff * (dotDragScaleMax - dotDragBaseScale);
-        const fromAlpha = DOT_BASE_ALPHA + dragFalloff * (dotGlowAlpha - DOT_BASE_ALPHA);
-
-        const isAxisDot = row === cell.row || column === cell.column;
-        const idleDist = Math.hypot(dotPoint.x - focusPoint.x, dotPoint.y - focusPoint.y) / GRID_STEP;
-        const idleFalloff = getDistanceFalloff(idleDist, dotIdleScaleRadiusSteps);
-        const toScale = 1 + idleFalloff * (dotIdleScaleMax - 1) + (isAxisDot ? 0.08 : 0);
-        const toAlpha = isAxisDot ? DOT_AXIS_ALPHA : DOT_BASE_ALPHA;
-
-        // Outer dots move first: progress starts when wave reaches (maxDist - dragDist)
-        const waveProgress = clamp((waveRadius - (maxDist - dragDist)) / 1.5, 0, 1);
-
-        dot.style.setProperty("--dot-scale", (fromScale + waveProgress * (toScale - fromScale)).toFixed(3));
-        dot.style.setProperty("--dot-alpha", (fromAlpha + waveProgress * (toAlpha - fromAlpha)).toFixed(3));
-      }
-
-      if (waveRadius < maxDist + 1.5) {
-        exitRafRef.current = window.requestAnimationFrame(exitFrame);
-      } else {
-        surfaceRef.current?.style.setProperty("--scale-motion-duration", "320ms");
-      }
-    }
-
-    exitRafRef.current = window.requestAnimationFrame(exitFrame);
-  }
-
   function syncVisuals(point: GridPoint, activeCell: GridCell, isDragging: boolean) {
     updateHandlePosition(point);
     updateDots(activeCell, point, isDragging);
@@ -321,24 +235,7 @@ export function TiltHandle({
     const activeCell = pointToNearestCell(clampedPoint);
     livePointRef.current = clampedPoint;
     activeCellRef.current = activeCell;
-
-    updateHandlePosition(clampedPoint);
-
-    const WAVE_SPEED = waveDuration / Math.max(glowRadiusSteps, 0.1);
-    const elapsed = Date.now() - dragStartTimeRef.current;
-    const waveRadius = elapsed / WAVE_SPEED;
-    const waveComplete = waveRadius >= glowRadiusSteps + 1.5;
-
-    if (waveComplete) {
-      updateDots(activeCell, clampedPoint, true);
-    } else {
-      updateDotsWithWave(clampedPoint, waveRadius);
-      // Keep the loop going while the wave is still expanding
-      if (rafRef.current === null) {
-        rafRef.current = window.requestAnimationFrame(flushDragFrame);
-      }
-    }
-
+    syncVisuals(clampedPoint, activeCell, true);
     commitCellIfNeeded(activeCell);
   }
 
@@ -385,12 +282,6 @@ export function TiltHandle({
     draggingRef.current = true;
     setIsDragging(true);
     event.currentTarget.setPointerCapture(event.pointerId);
-    if (exitRafRef.current !== null) {
-      window.cancelAnimationFrame(exitRafRef.current);
-      exitRafRef.current = null;
-    }
-    surfaceRef.current?.style.setProperty("--scale-motion-duration", "0ms");
-    dragStartTimeRef.current = Date.now();
     livePointRef.current = point;
     scheduleDragFrame();
   }
@@ -429,26 +320,7 @@ export function TiltHandle({
     livePointRef.current = finalPoint;
     activeCellRef.current = finalCell;
     lastCommittedCellRef.current = finalCell;
-
-    runExitWave(finalPoint, finalCell);
-
-    // Animate handle from current cursor position to snapped grid cell
-    const settledPoint = gridCellToPoint(finalCell);
-    const handle = handleRef.current;
-    if (handle) {
-      // Ensure handle is at the cursor position (last RAF may have been cancelled)
-      updateHandlePosition(finalPoint);
-      // Force reflow so browser registers current position before starting animation
-      handle.getBoundingClientRect();
-      handle.style.transition = `transform 380ms cubic-bezier(0.22, 1, 0.36, 1)`;
-      updateHandlePosition(settledPoint);
-      window.setTimeout(() => {
-        if (handleRef.current) {
-          handleRef.current.style.transition = "";
-        }
-      }, 380);
-    }
-
+    syncVisuals(gridCellToPoint(finalCell), finalCell, false);
     onChange(finalValues);
 
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
@@ -526,9 +398,6 @@ export function TiltHandle({
     return () => {
       if (rafRef.current !== null) {
         window.cancelAnimationFrame(rafRef.current);
-      }
-      if (exitRafRef.current !== null) {
-        window.cancelAnimationFrame(exitRafRef.current);
       }
     };
   }, []);

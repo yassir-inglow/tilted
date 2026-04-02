@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent } from "react";
+import { ChangeEvent, useEffect, useState } from "react";
 
 import { ImageInput } from "@/components/image-input";
 import { TiltHandle } from "@/components/tilt-handle";
@@ -63,7 +63,15 @@ export function ControlPanel({
   onResetControls: _onResetControls,
   onClearImage,
 }: ControlPanelProps) {
+  const [colorInputValue, setColorInputValue] = useState(editorState.frameColor);
+
+  useEffect(() => {
+    setColorInputValue(editorState.frameColor);
+  }, [editorState.frameColor]);
+
   function handleColorInput(value: string) {
+    setColorInputValue(value);
+
     const normalizedColor = normalizeHexColor(value);
     if (!normalizedColor) {
       return;
@@ -76,6 +84,7 @@ export function ControlPanel({
 
   function handleColorPickerChange(event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget;
+    setColorInputValue(event.target.value);
 
     handleColorInput(event.target.value);
     onColorPickerOpenChange(false);
@@ -116,16 +125,10 @@ export function ControlPanel({
               aria-label="Frame color"
               className={styles.colorText}
               type="text"
-              value={editorState.frameColor}
+              value={colorInputValue}
+              onBlur={() => setColorInputValue(editorState.frameColor)}
               onChange={(event) => handleColorInput(event.target.value)}
             />
-
-            <button className={styles.modeButton} type="button">
-              HSL
-              <span aria-hidden="true" className={styles.modeChevron}>
-                ▾
-              </span>
-            </button>
           </div>
         </section>
 

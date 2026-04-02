@@ -27,13 +27,12 @@ export default function SliderPlaygroundPage() {
   const objectUrlRef = useRef<string | null>(null);
 
   // Tilt handle tuning
-  const [glowRadiusSteps, setGlowRadiusSteps] = useState(4.5);
-  const [dotGlowAlpha, setDotGlowAlpha] = useState(1);
-  const [dotDragScaleMax, setDotDragScaleMax] = useState(1.6);
-  const [dotDragBaseScale, setDotDragBaseScale] = useState(0.72);
-  const [dotIdleScaleMax, setDotIdleScaleMax] = useState(1.28);
-  const [dotIdleScaleRadiusSteps, setDotIdleScaleRadiusSteps] = useState(2.15);
-  const [waveDuration, setWaveDuration] = useState(200);
+  const [glowRadiusSteps, setGlowRadiusSteps] = useState(3.25);
+  const [dotGlowAlpha, setDotGlowAlpha] = useState(0.82);
+  const [dotDragScaleMax, setDotDragScaleMax] = useState(1.4);
+  const [dotDragBaseScale, setDotDragBaseScale] = useState(0.61);
+  const [dotIdleScaleMax, setDotIdleScaleMax] = useState(1);
+  const [dotIdleScaleRadiusSteps, setDotIdleScaleRadiusSteps] = useState(5.69);
   const [copied, setCopied] = useState(false);
 
   function handleFile(file: File) {
@@ -59,7 +58,6 @@ export default function SliderPlaygroundPage() {
       `const DOT_DRAG_BASE_SCALE = ${fmt(dotDragBaseScale)};`,
       `const DOT_IDLE_SCALE_MAX = ${fmt(dotIdleScaleMax)};`,
       `const DOT_IDLE_SCALE_RADIUS_STEPS = ${fmt(dotIdleScaleRadiusSteps)};`,
-      `// waveDuration = ${fmt(waveDuration)}ms`,
     ].join("\n");
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -116,7 +114,6 @@ export default function SliderPlaygroundPage() {
           dotDragBaseScale={dotDragBaseScale}
           dotIdleScaleMax={dotIdleScaleMax}
           dotIdleScaleRadiusSteps={dotIdleScaleRadiusSteps}
-          waveDuration={waveDuration}
         />
 
         <div className={styles.handleValues}>
@@ -139,7 +136,6 @@ export default function SliderPlaygroundPage() {
           <ValueSlider ariaLabel="Drag base scale" label="Drag Base Scale" min={0.2} max={1} step={0.02} value={dotDragBaseScale} formatValue={fmt} onChange={setDotDragBaseScale} />
           <ValueSlider ariaLabel="Idle scale max" label="Idle Scale Max" min={1} max={2.5} step={0.02} value={dotIdleScaleMax} formatValue={fmt} onChange={setDotIdleScaleMax} />
           <ValueSlider ariaLabel="Idle radius" label="Idle Radius" min={0.5} max={6} step={0.05} value={dotIdleScaleRadiusSteps} formatValue={fmt} onChange={setDotIdleScaleRadiusSteps} />
-          <ValueSlider ariaLabel="Wave duration" label="Wave Duration" min={50} max={800} step={10} value={waveDuration} formatValue={(v) => `${v}ms`} onChange={setWaveDuration} />
         </div>
       </section>
     </main>
