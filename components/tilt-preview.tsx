@@ -1,6 +1,6 @@
 "use client";
 
-import { PointerEvent, useEffect, useRef, useState } from "react";
+import { PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import { clampValue, deriveSceneMetrics, EditorState, getDragPan } from "@/lib/editor";
 import { disposeFrameCanvas, getPreviewOverflow, renderFrameToCanvas } from "@/lib/frame-renderer";
@@ -32,9 +32,34 @@ type FrameCanvasProps = {
 
 function FrameCanvas({ displayScene, editorState, isDragging }: FrameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const idleTimerRef = useRef<number | null>(null);
-  const [isDragIdle, setIsDragIdle] = useState(false);
+  const prevRotationRef = useRef({ rotateX: editorState.rotateX, rotateY: editorState.rotateY });
+  const rotationActiveRef = useRef(false);
+  const rotationTimerRef = useRef<number | null>(null);
   const overflowPadding = getPreviewOverflow(displayScene);
+
+  const rotationChanged =
+    prevRotationRef.current.rotateX !== editorState.rotateX ||
+    prevRotationRef.current.rotateY !== editorState.rotateY;
+  prevRotationRef.current = { rotateX: editorState.rotateX, rotateY: editorState.rotateY };
+
+  if (rotationChanged) {
+    rotationActiveRef.current = true;
+    if (rotationTimerRef.current !== null) {
+      window.clearTimeout(rotationTimerRef.current);
+    }
+    rotationTimerRef.current = window.setTimeout(() => {
+      rotationActiveRef.current = false;
+      rotationTimerRef.current = null;
+    }, 150);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (rotationTimerRef.current !== null) {
+        window.clearTimeout(rotationTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -43,7 +68,7 @@ function FrameCanvas({ displayScene, editorState, isDragging }: FrameCanvasProps
       return;
     }
 
-    const useInteractiveQuality = isDragging && !isDragIdle;
+    const useInteractiveQuality = isDragging || rotationActiveRef.current;
     renderFrameToCanvas({
       canvas,
       editorState,
@@ -68,7 +93,6 @@ function FrameCanvas({ displayScene, editorState, isDragging }: FrameCanvasProps
     displayScene,
     overflowPadding,
     isDragging,
-    isDragIdle,
   ]);
 
   useEffect(() => {
@@ -76,42 +100,6 @@ function FrameCanvas({ displayScene, editorState, isDragging }: FrameCanvasProps
       disposeFrameCanvas(canvasRef.current);
     };
   }, []);
-
-  useEffect(() => {
-    if (!isDragging) {
-      if (idleTimerRef.current !== null) {
-        window.clearTimeout(idleTimerRef.current);
-        idleTimerRef.current = null;
-      }
-      setIsDragIdle(false);
-      return;
-    }
-
-    setIsDragIdle(false);
-    if (idleTimerRef.current !== null) {
-      window.clearTimeout(idleTimerRef.current);
-    }
-
-    idleTimerRef.current = window.setTimeout(() => {
-      setIsDragIdle(true);
-      idleTimerRef.current = null;
-    }, 90);
-
-    return () => {
-      if (idleTimerRef.current !== null) {
-        window.clearTimeout(idleTimerRef.current);
-        idleTimerRef.current = null;
-      }
-    };
-  }, [
-    editorState.panX,
-    editorState.panY,
-    editorState.rotateX,
-    editorState.rotateY,
-    editorState.imageZoom,
-    editorState.zoom,
-    isDragging,
-  ]);
 
   return (
     <canvas
@@ -138,7 +126,10 @@ export function TiltPreview({
   const [isDragging, setIsDragging] = useState(false);
   const [isHoveringFrame, setIsHoveringFrame] = useState(false);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
-  const displayScene = deriveSceneMetrics(editorState, stageSize, { allowScaleUp: true });
+  const displayScene = useMemo(
+    () => deriveSceneMetrics(editorState, stageSize, { allowScaleUp: true }),
+    [editorState, stageSize],
+  );
   const sceneWidth = displayScene.fittedFrame.width;
   const sceneHeight = displayScene.fittedFrame.height;
 
