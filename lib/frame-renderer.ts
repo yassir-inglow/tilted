@@ -288,6 +288,7 @@ class ThreeFrameRenderer {
       this.blurCanvas.width = width;
       this.blurCanvas.height = height;
     }
+
   }
 }
 
@@ -330,11 +331,11 @@ function getCompositeBlurLayers(
     return [];
   }
 
-  if (quality === "full" || layers.length <= 4) {
+  if (quality === "full" || layers.length <= 2) {
     return layers;
   }
 
-  const desiredCount = 4;
+  const desiredCount = 2;
   const sampledLayers: BlurLayer[] = [];
 
   for (let index = 0; index < desiredCount; index += 1) {
